@@ -19,7 +19,7 @@ export SHELL="/opt/homebrew/bin/bash"
 export TERM=xterm-256color
 # export PAGER="vim -c 'set nomod nolist syntax=sql' -" # used by psql
 export PAGER='less -R'
-export QUARTO_PYTHON="$HOME/.local/bin/python3"
+export QUARTO_PYTHON="$HOME/.virtualenvs/r-reticulate/bin/python"
 export R_HISTFILE=~/.Rhistory
 # do not write lines beginning with space or tab (a tab
 # would have to be entered as ctrl-v followed by
@@ -96,6 +96,7 @@ alias cliroc='lynx -dump -nolist "http://forecast.weather.gov/product.php?site=b
 # climate report for austin / san antonio
 alias climate='lynx -dump -nolist "https://forecast.weather.gov/product.php?site=NWS&product=CLI&issuedby=ATT" | cat'
 alias cl=colorls
+alias co='CLAUDE_CODE_CHILD_SESSION=0 claude'
 # alias cputemp='sudo powermetrics --samplers smc | grep -i "CPU die temperature"'
 # Launch kitty with the custom session file
 alias defaultkitty='/Applications/kitty.app/Contents/MacOS/kitty --session ~/.config/kitty/my_session.conf &'
@@ -106,10 +107,11 @@ alias duh='du -hd 0 * .[a-zA-Z]* 2>/dev/null | gsort -h'
 alias grep='grep -E'
 alias less='less -r'
 alias listebooks="find ~/booksPapers/ -name "*.tags" -print0 2>/dev/null | xargs -0 grep ebook | perl -pe 's/^\/Users.*\/(\w[A-Za-z-]+\d\d\d\d\w?).tags:ebook/\$1/' | sort -k 2"
-# must first run llama-server in a separate window for llmc to work,
-# e.g., llama-server -m   /Users/mm223266/local-llm-models/Qwen3.6-35B-A3B-Q8_0.gguf --port 8080 -c 4096
+# must first run llama-server in a separate window for llmc to work -- use the `llms` alias below.
+# NOTE: kitty's my_session.conf already starts a server on :8080 at login, so `llms` will fail to
+# bind unless that one is stopped first (pkill -f 'llama-server -m').
 alias llmc='llm chat -m llama-server'
-alias llms='llama-server -m   $HOME/local-llm-models/Qwen3.6-35B-A3B-Q8_0.gguf --port 8080 -c 4096'
+alias llms='llama-server -m $HOME/local-llms/Qwen3.8-27B-UD-Q4_K_M.gguf -c 32768 -np 1 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 --reasoning-preserve --port 8080'
 alias lls='llama-server --fim-qwen-7b-default'
 alias ls='/opt/homebrew/bin/gls --color=always --hyperlink=auto'
 #alias news='lynx -dump -nolist "http://news.google.com/news?pz=1&ned=us&hl=en&hdlOnly=1 " | recode latin1..u8 | less'
