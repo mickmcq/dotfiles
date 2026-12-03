@@ -70,8 +70,8 @@ wideScreen <- function(howWide=Sys.getenv("COLUMNS")) {
 #       r["CRAN"] <- "https://cran.wustl.edu/"
 #       options(repos=r)
 #})
-options(repos=structure(c(CRAN="https://mirrors.nics.utk.edu/cran/")))
-# options(repos=structure(c(CRAN="https://cran.wustl.edu/")))
+# options(repos=structure(c(CRAN="https://mirrors.nics.utk.edu/cran/")))
+options(repos=structure(c(CRAN="https://cran.wustl.edu/")))
 # options(repos=structure(c(CRAN="https://mirror.las.iastate.edu/CRAN/")))
 # options(repos=structure(c(CRAN="https://cloud.r-project.org/")))
 options("help_type"="html")
@@ -102,7 +102,7 @@ stemr <- function(data,z=1) {
   out <- c(out[1:3],rev(out[4:length(out)]))
   cat(out,sep="\n")
 }
-Sys.setenv(RETICULATE_PYTHON="/Users/mm223266/.local/bin/python3")
+Sys.setenv(RETICULATE_PYTHON="/Users/mm223266/.virtualenvs/r-reticulate/bin/python")
 # maybe this stores my github_pat
 #require(credentials)
 #set_github_pat()
