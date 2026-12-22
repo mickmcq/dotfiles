@@ -107,18 +107,42 @@ alias duh='du -hd 0 * .[a-zA-Z]* 2>/dev/null | gsort -h'
 alias grep='grep -E'
 alias less='less -r'
 alias listebooks="find ~/booksPapers/ -name "*.tags" -print0 2>/dev/null | xargs -0 grep ebook | perl -pe 's/^\/Users.*\/(\w[A-Za-z-]+\d\d\d\d\w?).tags:ebook/\$1/' | sort -k 2"
-# must first run llama-server in a separate window for llmc to work -- use the `llms` alias below.
-# NOTE: kitty's my_session.conf already starts a server on :8080 at login, so `llms` will fail to
-# bind unless that one is stopped first (pkill -f 'llama-server -m').
-alias llmc='llm chat -m llama-server'
-alias llms='llama-server -m $HOME/local-llms/Qwen3.8-27B-UD-Q4_K_M.gguf -c 32768 -np 1 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 --reasoning-preserve --port 8080'
-alias lls='llama-server --fim-qwen-7b-default'
+# llmc chats with the ds4 server on :8001 (same as ds4c); start it with ds4start if it is not up.
+alias llmc='llm chat -m ds4'
+# llms starts the 27B on :8080 by hand. Nothing in kitty's my_session.conf starts a server on
+# :8080 any more, and nothing here is configured to talk to one.
+# alias llms='llama-server -m $HOME/local-llms/Qwen3.8-27B-UD-Q4_K_M.gguf -c 32768 -np 1 -ngl 99 -fa on -ctk q8_0 -ctv q8_0 --reasoning-preserve --port 8080'
+# alias lls='llama-server --fim-qwen-7b-default'
+# --- ds4 local model server (port 8001) ---
+# ds4s (or ds4start): start the server in this window (Ctrl-C to stop)
+ds4s () {
+  ( cd ~/local-llms/ds4 && DS4_METAL_NO_RESIDENCY=1 DS4_QWEN4_HC_Q8_GEMM=1 ./ds4-server \
+      -m ~/local-llms/Qwen3.8-Flash-Next-Q2-IQ2down-Q4Kdense-Q8hc.gguf \
+      --vision ~/local-llms/mmproj-Qwen3.8-Flash-Next-Q8_0.gguf \
+      --ctx 262144 --prefill-chunk 2048 --mtp --port 8001 \
+      --kv-disk-dir ~/.ds4/server-kv/Q2-IQ2down-Q4Kdense-Q8hc --kv-disk-space-mb 102400 )
+}
+alias ds4start='ds4s'
+# ds4up: is the server running?
+ds4up () { curl -s -m 3 -o /dev/null http://127.0.0.1:8001/v1/models && echo "ds4 is up" || echo "ds4 is down"; }
+# ds4stop: stop the server
+alias ds4stop='pkill -f ds4-server'
+# ds4c: start a chat (model "ds4" is defined in llm's extra-openai-models.yaml)
+alias ds4c='llm chat -m ds4'
+# ds4q "question": ask one question
+ds4q () { llm -m ds4 "$*"; }
+# ds4img photo.jpg ["question"]: ask about an image
+ds4img () { llm -m ds4 -a "$1" "${2:-Describe this image.}"; }
+# --- end ds4 ---
 alias ls='/opt/homebrew/bin/gls --color=always --hyperlink=auto'
 #alias news='lynx -dump -nolist "http://news.google.com/news?pz=1&ned=us&hl=en&hdlOnly=1 " | recode latin1..u8 | less'
 # mathicsscript: disable the Asymptote co-process for 3D rendering (TeXLive asy leaks an orphan
 #   per launch that holds output open / hangs piping). matplotlib handles 2D plots.
 export ASY_PROG=/usr/bin/false
 alias ma='mathicsscript -e vi'
+alias mnt-goodreader='ifuse --documents com.goodiware.goodreader4 ~/goodreader-mount'
+alias mnt-outplayer='ifuse --documents com.stps.outplayer ~/outplayer-mount'
+alias mnt-vlc='ifuse --documents org.videolan.vlc-ios ~/vlc-mount'
 alias mv='mv -i'
 alias news='w3m "http://news.google.com/news?pz=1&ned=us&hl=en&hdlOnly=1 " | cat'
 alias nv=nvim
